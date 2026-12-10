@@ -7,7 +7,7 @@ import type { DateString, Reading, SignId, SourceId } from './types.ts';
 const HELP = [
   '`등록 물병자리` 로 등록하면 매일 아침 DM으로 운세를 보내 드려요. `해지` 로 끊고, `내 별자리` 로 확인해요.',
   '`물병자리` 는 그 별자리의 오늘 운세를, `순위` 는 오늘 순위를 알려 드려요.',
-  '`@popostella` 멘션, `/popostella`, DM에서 쓸 수 있어요.',
+  '`@popostella` 멘션, `/운세` (`/포포스텔라`, `/popostella`), DM에서 쓸 수 있어요.',
 ].join('\n');
 
 export type Command =

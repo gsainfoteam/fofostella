@@ -14,6 +14,14 @@ features:
       description: 별자리 등록과 오늘 운세
       usage_hint: "등록 물병자리 | 해지 | 내 별자리 | 물병자리"
       should_escape: false
+    - command: /포포스텔라
+      description: 별자리 등록과 오늘 운세
+      usage_hint: "등록 물병자리 | 해지 | 내 별자리 | 물병자리"
+      should_escape: false
+    - command: /운세
+      description: 별자리 등록과 오늘 운세
+      usage_hint: "등록 물병자리 | 해지 | 내 별자리 | 물병자리"
+      should_escape: false
 oauth_config:
   scopes:
     bot:
