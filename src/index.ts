@@ -9,6 +9,19 @@ import { createReadings } from './readings.ts';
 import { tick, TICK_MS } from './scheduler.ts';
 import type { SchedulerDeps } from './scheduler.ts';
 import { fetchRanking } from './sources/index.ts';
+import {
+  parseState,
+  pickCard,
+  questionModal,
+  readTarot,
+  spreadMessage,
+  TAROT_ASK,
+  TAROT_PICK,
+  TAROT_START,
+  TAROT_VIEW,
+  tarotQuestion,
+  escapeText,
+} from './tarot.ts';
 import { Cookies, Registrations, Store } from './store.ts';
 import { kstNow } from './time.ts';
 import { translate } from './translate.ts';
@@ -42,9 +55,10 @@ app.event('app_mention', async ({ event, say }) => {
 });
 
 // slack-manifest.yaml 의 slash_commands 와 맞춘다.
-app.command(/^\/(fofostella|포포스텔라|운세|포춘쿠키)$/, async ({ command, ack, respond }) => {
+app.command(/^\/(fofostella|포포스텔라|운세|포춘쿠키|타로)$/, async ({ command, ack, respond }) => {
   await ack();
-  const text = command.command === '/포춘쿠키' ? '포춘쿠키' : command.text;
+  const text =
+    command.command === '/포춘쿠키' ? '포춘쿠키' : command.command === '/타로' ? `타로 ${command.text}` : command.text;
   for (const message of await replyTo({ text, user: command.user_id, surface: 'slash' })) {
     await respond({ ...body(message), response_type: 'ephemeral', unfurl_links: false });
   }
@@ -77,6 +91,61 @@ app.action<bolt.BlockButtonAction>(PICK_ACTION, async ({ ack, action, body: payl
       random: Math.random,
     },
   );
+});
+
+const notYours = (owner: string) => `이 타로는 <@${owner}>님 거예요. \`/타로\` 로 내 카드를 뽑아 보세요.`;
+
+app.action<bolt.BlockButtonAction>(TAROT_PICK, async ({ ack, action, body: payload, respond }) => {
+  await ack();
+  const state = parseState(action.value!);
+  if (payload.user.id !== state.owner) {
+    const thread_ts = payload.message?.thread_ts;
+    await respond({ text: notYours(state.owner), thread_ts, response_type: 'ephemeral', replace_original: false });
+    return;
+  }
+  // action_id 는 tarot_pick_1..7 또는 풀이만 다시 받는 tarot_retry.
+  const spot = Number(action.action_id.split('_')[2]) || undefined;
+  await pickCard(
+    { state, spot, key: payload.container.message_ts },
+    {
+      async show(message) {
+        await respond({ ...message, replace_original: true });
+      },
+      read: (done) => readTarot(done, llm),
+      wait: (ms) => sleep(ms),
+      random: Math.random,
+    },
+  );
+});
+
+// 질문 없이 /타로 를 부르면 나오는 두 버튼. value 는 타로를 부른 사람.
+app.action<bolt.BlockButtonAction>(
+  new RegExp(`^(${TAROT_ASK}|${TAROT_START})$`),
+  async ({ ack, action, body: payload, respond, client }) => {
+    await ack();
+    const owner = action.value!;
+    if (payload.user.id !== owner) {
+      const thread_ts = payload.message?.thread_ts;
+      await respond({ text: notYours(owner), thread_ts, response_type: 'ephemeral', replace_original: false });
+    } else if (action.action_id === TAROT_ASK) {
+      await client.views.open({ trigger_id: payload.trigger_id, view: questionModal(payload.response_url) });
+    } else {
+      await respond({ ...spreadMessage({ owner, question: '', drawn: [] }), replace_original: true });
+    }
+  },
+);
+
+app.view(TAROT_VIEW, async ({ ack, view, body: payload }) => {
+  await ack();
+  const question = escapeText(tarotQuestion(view.state.values.question.question.value ?? ''));
+  // 모달에는 respond 가 없어 버튼을 눌렀을 때의 response_url 로 직접 바꾼다.
+  const message = spreadMessage({ owner: payload.user.id, question, drawn: [] });
+  const res = await fetch(view.private_metadata, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ ...message, replace_original: true }),
+  });
+  if (!res.ok) throw new Error(`타로 화면 갱신 실패: HTTP ${res.status}`);
 });
 
 const deps: SchedulerDeps = {

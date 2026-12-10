@@ -16,23 +16,27 @@ const PROMPT = `너는 일본 아침 방송의 별자리 운세를 한국어로 
 
 const fields = (f: Fortune) => [f.text, f.luckyItem, f.luckyColor ?? ''];
 
-export async function translate(ranking: Ranking, config: LlmConfig): Promise<Fortune[]> {
-  const input = Object.fromEntries(ranking.fortunes.map((f) => [f.sign, fields(f)]));
+export async function chat(system: string, user: string, config: LlmConfig): Promise<string> {
   const res = await fetch(`${config.baseUrl.replace(/\/+$/, '')}/chat/completions`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${config.apiKey}` },
     body: JSON.stringify({
       model: config.model,
       messages: [
-        { role: 'system', content: PROMPT },
-        { role: 'user', content: JSON.stringify(input) },
+        { role: 'system', content: system },
+        { role: 'user', content: user },
       ],
     }),
     signal: AbortSignal.timeout(120_000),
   });
   if (!res.ok) throw new Error(`LLM API → HTTP ${res.status}: ${(await res.text()).slice(0, 300)}`);
   const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
-  return applyTranslation(ranking.fortunes, data.choices?.[0]?.message?.content ?? '');
+  return data.choices?.[0]?.message?.content ?? '';
+}
+
+export async function translate(ranking: Ranking, config: LlmConfig): Promise<Fortune[]> {
+  const input = Object.fromEntries(ranking.fortunes.map((f) => [f.sign, fields(f)]));
+  return applyTranslation(ranking.fortunes, await chat(PROMPT, JSON.stringify(input), config));
 }
 
 export function applyTranslation(fortunes: Fortune[], content: string): Fortune[] {

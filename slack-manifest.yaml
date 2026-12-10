@@ -13,17 +13,21 @@ features:
     - command: /포춘쿠키
       description: 오늘의 포춘쿠키 까기
       should_escape: false
+    - command: /타로
+      description: 과거·현재·미래 타로 보기
+      usage_hint: "궁금한 것 (비워도 돼요)"
+      should_escape: false
     - command: /fofostella
       description: 별자리 등록과 오늘 운세
-      usage_hint: "등록 물병자리 | 해지 | 내 별자리 | 물병자리 | 포춘쿠키"
+      usage_hint: "등록 물병자리 | 해지 | 내 별자리 | 물병자리 | 포춘쿠키 | 타로 질문"
       should_escape: false
     - command: /포포스텔라
       description: 별자리 등록과 오늘 운세
-      usage_hint: "등록 물병자리 | 해지 | 내 별자리 | 물병자리 | 포춘쿠키"
+      usage_hint: "등록 물병자리 | 해지 | 내 별자리 | 물병자리 | 포춘쿠키 | 타로 질문"
       should_escape: false
     - command: /운세
       description: 별자리 등록과 오늘 운세
-      usage_hint: "등록 물병자리 | 해지 | 내 별자리 | 물병자리 | 포춘쿠키"
+      usage_hint: "등록 물병자리 | 해지 | 내 별자리 | 물병자리 | 포춘쿠키 | 타로 질문"
       should_escape: false
 oauth_config:
   scopes:

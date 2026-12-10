@@ -39,6 +39,16 @@
 - 공개 범위는 다른 명령과 같습니다. 채널에 나온 쿠키는 부른 사람만 고를 수 있습니다.
 - 그림은 [assets/fortune-cookie](assets/fortune-cookie) 에 있고 `scripts/cookie-art.py` 로 만듭니다. 슬랙이 GitHub의 `main` 브랜치에서 직접 읽으므로, 다른 곳에 두려면 `COOKIE_IMAGE_URL` 을 설정합니다.
 
+## 타로
+
+- `타로 이직해도 될까?` 를 입력하거나 `/타로 이직해도 될까?` 를 부르면 카드를 섞는 GIF와 뒤집힌 카드 7장이 나옵니다. 과거, 현재, 미래 차례로 한 장씩 고르면 그 카드가 뽑혀 올라와 뒤집힙니다. 고를 때마다 새로 섞어 7장을 다시 펼칩니다.
+- 질문 없이 부르면 질문을 적을지 바로 볼지 먼저 고릅니다. 질문은 200자까지입니다.
+- 카드는 라이더-웨이트 78장(메이저 22장, 마이너 56장)이고 정방향과 역방향이 있습니다. 고른 자리와 무관하게 무작위이며, 한 번 나온 카드는 다시 나오지 않습니다.
+- 세 장이 모이면 번역에 쓰는 LLM이 질문에 맞춰 풀이합니다. 실패하면 `풀이 다시 받기` 버튼이 남습니다.
+- 횟수 제한은 없고 기록을 남기지 않습니다. 진행 상태는 버튼에 담깁니다.
+- 공개 범위는 다른 명령과 같습니다. 멘션으로 부르면 질문과 풀이가 채널에 보입니다.
+- 그림은 [assets/tarot](assets/tarot) 에 있고 `scripts/tarot-art.py` 로 만듭니다. 카드 앞면은 1909년 라이더-웨이트-스미스 덱(퍼블릭 도메인, [위키미디어 공용](https://commons.wikimedia.org/wiki/Category:Rider-Waite_tarot_deck))입니다. 슬랙이 GitHub의 `main` 브랜치에서 직접 읽으며, 다른 곳에 두려면 `TAROT_IMAGE_URL` 을 설정합니다.
+
 ## 설정
 
 1. <https://api.slack.com/apps> → Create New App → From a manifest 에 `slack-manifest.yaml` 을 붙여 넣습니다.
@@ -47,7 +57,7 @@
 4. 게시할 채널에 봇을 초대합니다.
 5. `.env.example` 을 `.env` 로 복사해 채웁니다.
 
-이미 설치한 앱은 App Manifest 를 새 `slack-manifest.yaml` 로 바꾸고 다시 설치해야 슬래시 커맨드, DM, 포춘쿠키 버튼이 동작합니다.
+이미 설치한 앱은 App Manifest 를 새 `slack-manifest.yaml` 로 바꾸고 다시 설치해야 슬래시 커맨드, DM, 포춘쿠키와 타로 버튼이 동작합니다.
 
 ## 실행
 

@@ -3,6 +3,7 @@ import type { BlockMessage } from './cookie.ts';
 import { rankingMessage, signMessage, signName } from './messages.ts';
 import { SOURCE_IDS, SOURCES } from './sources/index.ts';
 import type { Cookies, Registrations, Store } from './store.ts';
+import { askMessage, spreadMessage, tarotQuestion } from './tarot.ts';
 import { SIGNS } from './types.ts';
 import type { DateString, Reading, SignId, SourceId } from './types.ts';
 
@@ -10,18 +11,25 @@ const HELP = [
   '`등록 물병자리` 로 등록하면 매일 아침 DM으로 운세를 보내 드려요. `해지` 로 끊고, `내 별자리` 로 확인해요.',
   '`물병자리` 는 그 별자리의 오늘 운세를, `순위` 는 오늘 순위를 알려 드려요.',
   '`포춘쿠키` 는 하루에 한 번 깔 수 있어요. `/포춘쿠키` 로도 불러요.',
+  '`타로 이직해도 될까?` 는 과거·현재·미래 카드를 뽑아 풀이해요. `/타로` 로도 불러요.',
   '`@fofostella` 멘션, `/운세` (`/포포스텔라`, `/fofostella`), DM에서 쓸 수 있어요.',
 ].join('\n');
 
 export type Command =
   | { kind: 'register' | 'sign'; sign: SignId }
+  | { kind: 'tarot'; question: string }
   | { kind: 'unregister' | 'status' | 'ranking' | 'cookie' | 'empty' | 'help' };
 
 const findSign = (query: string): SignId | undefined =>
   SIGNS.find((s) => query.includes(s.ko.replace('자리', '')) || query.includes(s.ja))?.id;
 
 export function parseCommand(text: string): Command {
-  const query = text.replace(/<[^>]*>/g, '').replace(/\s+/g, '');
+  const plain = text.replace(/<[^>]*>/g, '').trim();
+  // 타로 뒤의 말은 질문이라 다른 명령어가 섞여 있어도 그대로 둔다.
+  const tarot = plain.match(/^타로(?:\s+([\s\S]*))?$/);
+  if (tarot) return { kind: 'tarot', question: tarotQuestion(tarot[1] ?? '') };
+
+  const query = plain.replace(/\s+/g, '');
   if (query === '') return { kind: 'empty' };
   if (query.includes('포춘쿠키')) return { kind: 'cookie' };
   if (/^(등록)?해지/.test(query)) return { kind: 'unregister' };
@@ -76,6 +84,8 @@ export async function reply({ text, user, surface, date }: Request, deps: Comman
       const drawn = deps.cookies.get(date, user);
       return [drawn ? openedMessage(user, drawn, true) : choiceMessage(user)];
     }
+    case 'tarot':
+      return [command.question ? spreadMessage({ owner: user, question: command.question, drawn: [] }) : askMessage(user)];
     case 'help':
       return [HELP];
     case 'empty':
