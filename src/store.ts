@@ -53,6 +53,34 @@ export class Store {
   }
 }
 
+export interface Draw {
+  /** 고른 쿠키: 1, 2, 3 */
+  pick: number;
+  slip: string;
+}
+
+/** 오늘 깐 포춘쿠키. 날짜가 바뀌면 비운다. */
+export class Cookies {
+  #file: string;
+  #day: { date: DateString; draws: Record<string, Draw> };
+
+  constructor(dir: string) {
+    mkdirSync(dir, { recursive: true });
+    this.#file = join(dir, 'cookies.json');
+    this.#day = readJson(this.#file, { date: '', draws: {} });
+  }
+
+  get(date: DateString, user: string): Draw | undefined {
+    return this.#day.date === date ? this.#day.draws[user] : undefined;
+  }
+
+  set(date: DateString, user: string, draw: Draw): void {
+    if (this.#day.date !== date) this.#day = { date, draws: {} };
+    this.#day.draws[user] = draw;
+    writeJson(this.#file, this.#day);
+  }
+}
+
 /** 사용자별 등록한 별자리. 게시 기록과 달리 지우지 않는다. */
 export class Registrations {
   #file: string;

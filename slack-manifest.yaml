@@ -10,17 +10,20 @@ features:
     messages_tab_enabled: true
     messages_tab_read_only_enabled: false
   slash_commands:
+    - command: /포춘쿠키
+      description: 오늘의 포춘쿠키 까기
+      should_escape: false
     - command: /popostella
       description: 별자리 등록과 오늘 운세
-      usage_hint: "등록 물병자리 | 해지 | 내 별자리 | 물병자리"
+      usage_hint: "등록 물병자리 | 해지 | 내 별자리 | 물병자리 | 포춘쿠키"
       should_escape: false
     - command: /포포스텔라
       description: 별자리 등록과 오늘 운세
-      usage_hint: "등록 물병자리 | 해지 | 내 별자리 | 물병자리"
+      usage_hint: "등록 물병자리 | 해지 | 내 별자리 | 물병자리 | 포춘쿠키"
       should_escape: false
     - command: /운세
       description: 별자리 등록과 오늘 운세
-      usage_hint: "등록 물병자리 | 해지 | 내 별자리 | 물병자리"
+      usage_hint: "등록 물병자리 | 해지 | 내 별자리 | 물병자리 | 포춘쿠키"
       should_escape: false
 oauth_config:
   scopes:
@@ -30,6 +33,8 @@ oauth_config:
       - commands
       - im:history
 settings:
+  interactivity:
+    is_enabled: true
   event_subscriptions:
     bot_events:
       - app_mention

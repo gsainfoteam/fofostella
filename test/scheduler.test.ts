@@ -7,7 +7,7 @@ import { parseCommand, reply } from '../src/commands.ts';
 import { createReadings } from '../src/readings.ts';
 import { tick } from '../src/scheduler.ts';
 import { parseOhaasa } from '../src/sources/ohaasa.ts';
-import { Registrations, Store } from '../src/store.ts';
+import { Cookies, Registrations, Store } from '../src/store.ts';
 import { applyTranslation } from '../src/translate.ts';
 
 const date = '2026-12-10';
@@ -35,6 +35,7 @@ function setup({ translationFails = false, threadFailures = 0, fetchError = fals
   const deps = {
     store,
     registrations,
+    cookies: new Cookies(dir),
     getReading,
     async postRanking(r: { translated: boolean }) {
       log.push(`ranking:${r.translated}`);
@@ -112,9 +113,9 @@ test('등록, 확인, 해지. 게시한 뒤에 등록하면 오늘 운세를 붙
   assert.equal(new Registrations(dir).get('U1'), 'gemini');
   await tick(deps, at(9));
   const [, today, ...rest] = await send('등록 물병');
-  assert.match(today, /위 물병자리/);
+  assert.match(today as string, /위 물병자리/);
   assert.equal(rest.length, 0);
-  assert.match((await send('내 별자리'))[0], /물병자리/);
+  assert.match((await send('내 별자리'))[0] as string, /물병자리/);
   await send('해지');
   assert.equal(new Registrations(dir).get('U1'), undefined);
 });
@@ -122,7 +123,7 @@ test('등록, 확인, 해지. 게시한 뒤에 등록하면 오늘 운세를 붙
 test('멘션 조회', async () => {
   const { deps } = setup();
   const [answer, ...rest] = await reply({ text: '<@U9> 쌍둥이', user: 'U1', surface: 'mention', date }, deps);
-  assert.match(answer, /1위 쌍둥이자리/);
+  assert.match(answer as string, /1위 쌍둥이자리/);
   assert.equal(rest.length, 0);
 });
 

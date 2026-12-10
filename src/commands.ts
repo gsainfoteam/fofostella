@@ -1,18 +1,21 @@
+import { choiceMessage, openedMessage } from './cookie.ts';
+import type { BlockMessage } from './cookie.ts';
 import { rankingMessage, signMessage, signName } from './messages.ts';
 import { SOURCE_IDS, SOURCES } from './sources/index.ts';
-import type { Registrations, Store } from './store.ts';
+import type { Cookies, Registrations, Store } from './store.ts';
 import { SIGNS } from './types.ts';
 import type { DateString, Reading, SignId, SourceId } from './types.ts';
 
 const HELP = [
   '`등록 물병자리` 로 등록하면 매일 아침 DM으로 운세를 보내 드려요. `해지` 로 끊고, `내 별자리` 로 확인해요.',
   '`물병자리` 는 그 별자리의 오늘 운세를, `순위` 는 오늘 순위를 알려 드려요.',
+  '`포춘쿠키` 는 하루에 한 번 깔 수 있어요. `/포춘쿠키` 로도 불러요.',
   '`@popostella` 멘션, `/운세` (`/포포스텔라`, `/popostella`), DM에서 쓸 수 있어요.',
 ].join('\n');
 
 export type Command =
   | { kind: 'register' | 'sign'; sign: SignId }
-  | { kind: 'unregister' | 'status' | 'ranking' | 'empty' | 'help' };
+  | { kind: 'unregister' | 'status' | 'ranking' | 'cookie' | 'empty' | 'help' };
 
 const findSign = (query: string): SignId | undefined =>
   SIGNS.find((s) => query.includes(s.ko.replace('자리', '')) || query.includes(s.ja))?.id;
@@ -20,6 +23,7 @@ const findSign = (query: string): SignId | undefined =>
 export function parseCommand(text: string): Command {
   const query = text.replace(/<[^>]*>/g, '').replace(/\s+/g, '');
   if (query === '') return { kind: 'empty' };
+  if (query.includes('포춘쿠키')) return { kind: 'cookie' };
   if (/^(등록)?해지/.test(query)) return { kind: 'unregister' };
   if (query.startsWith('내별자리')) return { kind: 'status' };
 
@@ -35,6 +39,7 @@ export function parseCommand(text: string): Command {
 export interface CommandDeps {
   store: Store;
   registrations: Registrations;
+  cookies: Cookies;
   getReading: (source: SourceId, date: DateString) => Promise<Reading | null>;
 }
 
@@ -45,8 +50,10 @@ export interface Request {
   date: DateString;
 }
 
+export type Message = string | BlockMessage;
+
 /** 세 입력 경로가 함께 쓰는 응답. 메시지를 보낼 순서대로 돌려준다. */
-export async function reply({ text, user, surface, date }: Request, deps: CommandDeps): Promise<string[]> {
+export async function reply({ text, user, surface, date }: Request, deps: CommandDeps): Promise<Message[]> {
   const { registrations } = deps;
   const command = parseCommand(text);
   const status = () => {
@@ -65,6 +72,10 @@ export async function reply({ text, user, surface, date }: Request, deps: Comman
       return [registrations.delete(user) ? '등록을 해지했어요.' : '아직 등록한 별자리가 없어요.'];
     case 'status':
       return [status()];
+    case 'cookie': {
+      const drawn = deps.cookies.get(date, user);
+      return [drawn ? openedMessage(user, drawn, true) : choiceMessage(user)];
+    }
     case 'help':
       return [HELP];
     case 'empty':

@@ -31,6 +31,14 @@
 - 출처를 채널에 게시한 직후, 그때의 등록자에게 자기 별자리 운세를 DM으로 보냅니다. 게시 뒤에 등록하면 등록 응답에 오늘 운세가 붙고, DM은 다음 게시부터 옵니다.
 - DM 배달이 실패하면 13:00까지 그 사람에게만 다시 보내고, 그래도 실패하면 관리자에게 알립니다.
 
+## 포춘쿠키
+
+- `포춘쿠키` 를 입력하거나 `/포춘쿠키` 를 부르면 쿠키 3개가 나옵니다. 하나를 고르면 깨지는 GIF가 재생되고, 잠시 뒤 쪽지가 붙습니다.
+- 쪽지는 어느 쿠키를 고르든 [src/slips.txt](src/slips.txt) 의 1,000개 중에서 무작위입니다. 한 줄이 쪽지 하나입니다.
+- 하루(KST)에 한 번입니다. 다시 부르면 오늘 받은 쪽지를 그대로 보여줍니다.
+- 공개 범위는 다른 명령과 같습니다. 채널에 나온 쿠키는 부른 사람만 고를 수 있습니다.
+- 그림은 [assets/fortune-cookie](assets/fortune-cookie) 에 있고 `scripts/cookie-art.py` 로 만듭니다. 슬랙이 GitHub의 `main` 브랜치에서 직접 읽으므로, 다른 곳에 두려면 `COOKIE_IMAGE_URL` 을 설정합니다.
+
 ## 설정
 
 1. <https://api.slack.com/apps> → Create New App → From a manifest 에 `slack-manifest.yaml` 을 붙여 넣습니다.
@@ -39,7 +47,7 @@
 4. 게시할 채널에 봇을 초대합니다.
 5. `.env.example` 을 `.env` 로 복사해 채웁니다.
 
-이미 설치한 앱은 App Manifest 를 새 `slack-manifest.yaml` 로 바꾸고 다시 설치해야 슬래시 커맨드와 DM이 동작합니다.
+이미 설치한 앱은 App Manifest 를 새 `slack-manifest.yaml` 로 바꾸고 다시 설치해야 슬래시 커맨드, DM, 포춘쿠키 버튼이 동작합니다.
 
 ## 실행
 
