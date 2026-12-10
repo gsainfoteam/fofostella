@@ -5,13 +5,25 @@ features:
   bot_user:
     display_name: popostella
     always_online: true
+  app_home:
+    home_tab_enabled: false
+    messages_tab_enabled: true
+    messages_tab_read_only_enabled: false
+  slash_commands:
+    - command: /popostella
+      description: 별자리 등록과 오늘 운세
+      usage_hint: "등록 물병자리 | 해지 | 내 별자리 | 물병자리"
+      should_escape: false
 oauth_config:
   scopes:
     bot:
       - app_mentions:read
       - chat:write
+      - commands
+      - im:history
 settings:
   event_subscriptions:
     bot_events:
       - app_mention
+      - message.im
   socket_mode_enabled: true

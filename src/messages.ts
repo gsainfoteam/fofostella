@@ -3,7 +3,7 @@ import { SIGNS } from './types.ts';
 import type { Fortune, Reading, SignId } from './types.ts';
 
 const escape = (s: string) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-const signName = (id: SignId) => SIGNS.find((s) => s.id === id)!.ko;
+export const signName = (id: SignId) => SIGNS.find((s) => s.id === id)!.ko;
 
 const weekdays = ['일', '월', '화', '수', '목', '금', '토'];
 function title(reading: Reading): string {
