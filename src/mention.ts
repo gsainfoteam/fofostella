@@ -3,7 +3,7 @@ import { SOURCE_IDS, SOURCES } from './sources/index.ts';
 import { SIGNS } from './types.ts';
 import type { DateString, Reading, SignId, SourceId } from './types.ts';
 
-const HELP = '`@포포스텔라` 는 오늘 순위를, `@포포스텔라 물병자리` 는 그 별자리의 운세를 알려 드려요.';
+const HELP = '`@popostella` 는 오늘 순위를, `@popostella 물병자리` 는 그 별자리의 운세를 알려 드려요.';
 
 /** 별자리 이름이 있으면 그 id, 아무 말도 없으면 'all', 알아들을 수 없으면 null. */
 export function parseMention(text: string): SignId | 'all' | null {
