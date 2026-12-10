@@ -1,0 +1,17 @@
+display_information:
+  name: 포포스텔라
+  description: 일본 아침 방송의 별자리 운세를 한국어로 알려줘요
+features:
+  bot_user:
+    display_name: 포포스텔라
+    always_online: true
+oauth_config:
+  scopes:
+    bot:
+      - app_mentions:read
+      - chat:write
+settings:
+  event_subscriptions:
+    bot_events:
+      - app_mention
+  socket_mode_enabled: true

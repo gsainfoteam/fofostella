@@ -1,0 +1,67 @@
+[
+ {
+  "onair_date": "20261210",
+  "detail": [
+   {
+    "ranking_no": "1",
+    "horoscope_st": "03",
+    "horoscope_text": "テスト文1の一行目\tテスト文1の二行目\t\t\tテスト品1"
+   },
+   {
+    "ranking_no": "2",
+    "horoscope_st": "01",
+    "horoscope_text": "テスト文2の一行目\tテスト文2の二行目\t\t\tテスト品2"
+   },
+   {
+    "ranking_no": "3",
+    "horoscope_st": "02",
+    "horoscope_text": "テスト文3の一行目\tテスト文3の二行目\t\t\tテスト品3"
+   },
+   {
+    "ranking_no": "4",
+    "horoscope_st": "04",
+    "horoscope_text": "テスト文4の一行目\tテスト文4の二行目\t\t\tテスト品4"
+   },
+   {
+    "ranking_no": "5",
+    "horoscope_st": "05",
+    "horoscope_text": "テスト文5の一行目\tテスト文5の二行目\t\t\tテスト品5"
+   },
+   {
+    "ranking_no": "6",
+    "horoscope_st": "06",
+    "horoscope_text": "テスト文6の一行目\tテスト文6の二行目\t\t\tテスト品6"
+   },
+   {
+    "ranking_no": "7",
+    "horoscope_st": "07",
+    "horoscope_text": "テスト文7の一行目\tテスト文7の二行目\t\t\tテスト品7"
+   },
+   {
+    "ranking_no": "8",
+    "horoscope_st": "08",
+    "horoscope_text": "テスト文8の一行目\tテスト文8の二行目\t\t\tテスト品8"
+   },
+   {
+    "ranking_no": "9",
+    "horoscope_st": "09",
+    "horoscope_text": "テスト文9の一行目\tテスト文9の二行目\t\t\tテスト品9"
+   },
+   {
+    "ranking_no": "10",
+    "horoscope_st": "10",
+    "horoscope_text": "テスト文10の一行目\tテスト文10の二行目\t\t\tテスト品10"
+   },
+   {
+    "ranking_no": "11",
+    "horoscope_st": "11",
+    "horoscope_text": "テスト文11の一行目\tテスト文11の二行目\t\t\tテスト品11"
+   },
+   {
+    "ranking_no": "12",
+    "horoscope_st": "12",
+    "horoscope_text": "テスト文12の一行目\tテスト文12の二行目\t\t\tテスト品12"
+   }
+  ]
+ }
+]
