@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 import { parseCommand } from '../src/commands.ts';
 import type { BlockMessage } from '../src/cookie.ts';
-import { CARDS, parseState, pickCard, spreadMessage } from '../src/tarot.ts';
+import { CARDS, parseState, pickCard, spreadMessage, tarotIdle } from '../src/tarot.ts';
 import type { TarotState } from '../src/tarot.ts';
 
 const start: TarotState = { owner: 'U1', question: '이직해도 될까?', drawn: [] };
@@ -78,6 +78,21 @@ test('처리 중에 다시 누르면 무시한다', async () => {
   const { pick, shown } = setup();
   await Promise.all([pick(1, start), pick(2, start)]);
   assert.equal(shown.length, 3);
+});
+
+test('종료는 진행 중인 타로가 끝날 때까지 기다린다', async () => {
+  const { pick, deps, shown } = setup();
+  const gate = Promise.withResolvers<void>();
+  deps.wait = () => gate.promise;
+  const picking = pick(1, start);
+  let idle = false;
+  const waiting = tarotIdle().then(() => (idle = true));
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(idle, false);
+  gate.resolve();
+  await waiting;
+  assert.equal(shown.length, 3);
+  await picking;
 });
 
 test('버튼 value 는 슬랙 한도(2,000자)를 넘지 않는다', () => {

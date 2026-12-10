@@ -20,6 +20,7 @@ import {
   TAROT_START,
   TAROT_VIEW,
   tarotQuestion,
+  tarotIdle,
   escapeText,
 } from './tarot.ts';
 import { Cookies, Registrations, Store } from './store.ts';
@@ -168,16 +169,36 @@ const deps: SchedulerDeps = {
   },
 };
 
+let stopping = false;
+let timer: NodeJS.Timeout | undefined;
+let ticking = Promise.resolve();
+
 // 이전 실행이 끝난 뒤에 다음 실행을 예약해 겹치지 않게 한다.
-async function run() {
-  try {
-    await tick(deps, kstNow());
-  } catch (error) {
-    console.error('스케줄 실행 실패', error);
-  }
-  setTimeout(run, TICK_MS);
+function run() {
+  ticking = tick(deps, kstNow())
+    .catch((error) => console.error('스케줄 실행 실패', error))
+    .then(() => {
+      if (!stopping) timer = setTimeout(run, TICK_MS);
+    });
 }
+
+// 새 이벤트를 끊고, 하던 타로와 게시를 마친 뒤 종료한다. 타로 화면은 response_url 로 바꾸므로 연결이 끊겨도 된다.
+async function shutdown(signal: NodeJS.Signals) {
+  if (stopping) return;
+  stopping = true;
+  clearTimeout(timer);
+  console.log(`${signal} 수신, 하던 일을 마치고 종료합니다`);
+  try {
+    await app.stop();
+  } catch (error) {
+    console.error('슬랙 연결 종료 실패', error);
+  }
+  await Promise.all([tarotIdle(), ticking]);
+  process.exit(0);
+}
+process.on('SIGTERM', shutdown);
+process.on('SIGINT', shutdown);
 
 await app.start();
 console.log('포포스텔라 시작');
-void run();
+run();

@@ -259,40 +259,47 @@ function draw(drawn: Drawn[], random: () => number): Drawn {
 }
 
 /** 처리 중인 메시지. 연달아 누르면 카드가 바뀌어 보이므로 막는다. */
-const busy = new Set<string>();
+const busy = new Map<string, Promise<void>>();
 
-/** spot 이 없으면 카드를 뽑지 않고 풀이만 다시 받는다. */
-export async function pickCard(
-  { state, spot, key }: { state: TarotState; spot?: number; key: string },
-  deps: TarotDeps,
-): Promise<void> {
+/** 처리 중인 타로가 모두 끝나면 풀린다. 종료하기 전에 기다린다. */
+export const tarotIdle = () => Promise.allSettled(busy.values());
+
+interface PickCard {
+  state: TarotState;
+  /** 없으면 카드를 뽑지 않고 풀이만 다시 받는다. */
+  spot?: number;
+  key: string;
+}
+
+export async function pickCard({ state, spot, key }: PickCard, deps: TarotDeps): Promise<void> {
   if (busy.has(key)) return;
-  busy.add(key);
-  try {
-    let next = state;
-    if (spot !== undefined) {
-      next = { ...state, drawn: [...state.drawn, draw(state.drawn, deps.random)] };
-      // response_url 은 5번까지 쓸 수 있다. 마지막 장은 풀이까지 4번 쓴다.
-      await deps.show(pickingMessage(state, spot));
-      await deps.wait(PICK_DELAY_MS);
-      await deps.show(flippingMessage(next));
-      await deps.wait(FLIP_DELAY_MS);
-    }
-    if (next.drawn.length < POSITIONS.length) return await deps.show(spreadMessage(next));
+  const job = advance(state, spot, deps).finally(() => busy.delete(key));
+  busy.set(key, job);
+  return job;
+}
 
-    await deps.show(resultMessage(next, [section('_카드를 읽는 중…_')]));
-    try {
-      await deps.show(resultMessage(next, [section(await deps.read(next))]));
-    } catch (error) {
-      console.error('타로 풀이 실패', error);
-      await deps.show(
-        resultMessage(next, [
-          section('풀이를 가져오지 못했어요.'),
-          { type: 'actions', elements: [button('tarot_retry', '풀이 다시 받기', JSON.stringify(next))] },
-        ]),
-      );
-    }
-  } finally {
-    busy.delete(key);
+async function advance(state: TarotState, spot: number | undefined, deps: TarotDeps): Promise<void> {
+  let next = state;
+  if (spot !== undefined) {
+    next = { ...state, drawn: [...state.drawn, draw(state.drawn, deps.random)] };
+    // response_url 은 5번까지 쓸 수 있다. 마지막 장은 풀이까지 4번 쓴다.
+    await deps.show(pickingMessage(state, spot));
+    await deps.wait(PICK_DELAY_MS);
+    await deps.show(flippingMessage(next));
+    await deps.wait(FLIP_DELAY_MS);
+  }
+  if (next.drawn.length < POSITIONS.length) return deps.show(spreadMessage(next));
+
+  await deps.show(resultMessage(next, [section('_카드를 읽는 중…_')]));
+  try {
+    await deps.show(resultMessage(next, [section(await deps.read(next))]));
+  } catch (error) {
+    console.error('타로 풀이 실패', error);
+    await deps.show(
+      resultMessage(next, [
+        section('풀이를 가져오지 못했어요.'),
+        { type: 'actions', elements: [button('tarot_retry', '풀이 다시 받기', JSON.stringify(next))] },
+      ]),
+    );
   }
 }
