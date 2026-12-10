@@ -17,7 +17,7 @@ export const OPEN_DELAY_MS = 3000;
 
 const IMAGE_URL =
   process.env.COOKIE_IMAGE_URL ||
-  'https://raw.githubusercontent.com/gsainfoteam/popostella/main/assets/fortune-cookie';
+  'https://raw.githubusercontent.com/gsainfoteam/fofostella/main/assets/fortune-cookie';
 
 const section = (text: string): types.KnownBlock => ({ type: 'section', text: { type: 'mrkdwn', text } });
 const image = (file: string, alt_text: string): types.KnownBlock => ({

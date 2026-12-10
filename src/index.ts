@@ -42,7 +42,7 @@ app.event('app_mention', async ({ event, say }) => {
 });
 
 // slack-manifest.yaml 의 slash_commands 와 맞춘다.
-app.command(/^\/(popostella|포포스텔라|운세|포춘쿠키)$/, async ({ command, ack, respond }) => {
+app.command(/^\/(fofostella|포포스텔라|운세|포춘쿠키)$/, async ({ command, ack, respond }) => {
   await ack();
   const text = command.command === '/포춘쿠키' ? '포춘쿠키' : command.text;
   for (const message of await replyTo({ text, user: command.user_id, surface: 'slash' })) {

@@ -3,7 +3,7 @@ display_information:
   description: 일본 아침 방송의 별자리 운세를 한국어로 알려줘요
 features:
   bot_user:
-    display_name: popostella
+    display_name: fofostella
     always_online: true
   app_home:
     home_tab_enabled: false
@@ -13,7 +13,7 @@ features:
     - command: /포춘쿠키
       description: 오늘의 포춘쿠키 까기
       should_escape: false
-    - command: /popostella
+    - command: /fofostella
       description: 별자리 등록과 오늘 운세
       usage_hint: "등록 물병자리 | 해지 | 내 별자리 | 물병자리 | 포춘쿠키"
       should_escape: false
