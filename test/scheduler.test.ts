@@ -56,11 +56,12 @@ function setup({ translationFails = false, threadFailures = 0, fetchError = fals
   return { deps, log, dir };
 }
 
-test('09:00 전에는 올리지 않고, 올린 뒤에는 다시 올리지 않는다', async () => {
+test('05:00부터는 준비되는 즉시 올리고, 올린 뒤에는 다시 올리지 않는다', async () => {
   const { deps, log } = setup();
-  await tick(deps, at(8, 55));
+  await tick(deps, at(4, 55));
   assert.deepEqual(log, []);
-  await tick(deps, at(9));
+  await tick(deps, at(5));
+  assert.deepEqual(log, ['ranking:true', 'detail']);
   await tick(deps, at(9, 5));
   await tick(deps, at(13));
   assert.deepEqual(log, ['ranking:true', 'detail']);
@@ -130,11 +131,9 @@ test('멘션 조회', async () => {
 test('게시할 때 등록자에게 한 번씩 배달하고, 이후 등록자는 건너뛴다', async () => {
   const { deps, log } = setup();
   deps.registrations.set('U1', 'leo');
-  await tick(deps, at(8, 55));
-  assert.deepEqual(log, []);
-  await tick(deps, at(9));
+  await tick(deps, at(5));
   deps.registrations.set('U3', 'aries');
-  await tick(deps, at(9, 5));
+  await tick(deps, at(5, 5));
   assert.deepEqual(log, ['ranking:true', 'detail', 'dm:U1:leo']);
 });
 

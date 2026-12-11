@@ -5,7 +5,6 @@ import type { DateString, Reading, SignId, SourceId } from './types.ts';
 const at = (hour: number, minute = 0) => hour * 60 + minute;
 
 export const FETCH_FROM = at(5);
-export const POST_AT = at(9);
 export const DEADLINE = at(13);
 /** 마감 직후의 마지막 시도를 놓치지 않기 위한 여유. TICK 간격보다 커야 한다. */
 const GRACE = 15;
@@ -58,7 +57,6 @@ async function publish(deps: SchedulerDeps, source: SourceId, date: DateString, 
     store.update(date, source, { error: undefined });
     return;
   }
-  if (minutes < POST_AT) return;
   // 번역이 안 됐으면 마감까지 기다렸다가 원문으로 올린다.
   if (!reading.translated && minutes < DEADLINE) return;
 
