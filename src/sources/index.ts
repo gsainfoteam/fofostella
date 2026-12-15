@@ -18,5 +18,5 @@ async function get(url: string): Promise<string> {
 export async function fetchRanking(source: SourceId, date: DateString): Promise<Ranking | null> {
   return source === 'ohaasa'
     ? parseOhaasa(await get(OHAASA_DATA_URL), date)
-    : parseGogo(await get(GOGO_PAGE_URL), date);
+    : parseGogo(await get(process.env.GOGO_FETCH_URL || GOGO_PAGE_URL), date);
 }

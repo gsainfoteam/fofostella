@@ -80,6 +80,17 @@ npm start
 
 종료 신호(`SIGTERM`)를 받으면 새 이벤트를 받지 않고, 진행 중인 타로와 게시를 마친 뒤 끝납니다. 풀이를 기다리면 2분 넘게 걸릴 수 있어 `compose.yaml` 은 유예 시간을 150초로 둡니다. 다른 곳에 배포할 때도 똑같이 늘려야 합니다(`docker run --stop-timeout 150`).
 
+## 고고별자리 중계
+
+테레비 아사히가 일본 밖의 접속을 HTTP 406으로 거절합니다. 일본 밖에서 봇을 돌리면 [lambda/gogo-relay](lambda/gogo-relay) 를 도쿄 리전에 배포하고, 출력된 주소를 `GOGO_FETCH_URL` 에 넣습니다. 슬랙의 `원문 보기` 링크는 바뀌지 않습니다.
+
+```sh
+cd lambda/gogo-relay
+sam deploy --guided --region ap-northeast-1
+```
+
+SAM 없이 올리려면 콘솔에서 Node.js 24 함수를 만들어 `index.mjs` 를 붙여 넣고, 인증 없는(`NONE`) 함수 URL을 켠 뒤 제한 시간을 18초로 늘립니다.
+
 ## 이미지 배포
 
 `.github/workflows/ci.yml` 이 PR과 main 푸시에서 타입 검사, 테스트, 이미지 빌드를 확인합니다. `v*` 태그를 푸시하거나 수동으로 실행하면 `ghcr.io/<소유자>/<저장소>` 에 `prod<번호>` 와 `latest` 태그로 올립니다.

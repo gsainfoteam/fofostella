@@ -1,0 +1,23 @@
+# sam deploy --guided --region ap-northeast-1
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: 고고별자리 운세 페이지 중계
+
+Resources:
+  Relay:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: index.handler
+      Runtime: nodejs24.x
+      Architectures: [arm64]
+      MemorySize: 128
+      Timeout: 18
+      # 봇이 AWS 인증 없이 부른다. 고정된 공개 페이지만 돌려주므로 열어 둔다.
+      FunctionUrlConfig:
+        AuthType: NONE
+
+Outputs:
+  Url:
+    Description: 봇의 GOGO_FETCH_URL 에 넣는 값
+    Value: !GetAtt RelayUrl.FunctionUrl
