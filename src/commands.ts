@@ -3,7 +3,7 @@ import type { BlockMessage } from './cookie.ts';
 import { rankingMessage, signMessage, signName } from './messages.ts';
 import { SOURCE_IDS, SOURCES } from './sources/index.ts';
 import type { Cookies, Registrations, Store } from './store.ts';
-import { askMessage, spreadMessage, tarotQuestion } from './tarot.ts';
+import { askMessage, REJECTED, spreadMessage, tarotQuestion } from './tarot.ts';
 import { SIGNS } from './types.ts';
 import type { DateString, Reading, SignId, SourceId } from './types.ts';
 
@@ -49,6 +49,8 @@ export interface CommandDeps {
   registrations: Registrations;
   cookies: Cookies;
   getReading: (source: SourceId, date: DateString) => Promise<Reading | null>;
+  /** 타로로 볼 만한 질문인지. 아니면 카드를 펼치지 않는다. */
+  screenTarot: (question: string) => Promise<boolean>;
 }
 
 export interface Request {
@@ -85,7 +87,9 @@ export async function reply({ text, user, surface, date }: Request, deps: Comman
       return [drawn ? openedMessage(user, drawn, true) : choiceMessage(user)];
     }
     case 'tarot':
-      return [command.question ? spreadMessage({ owner: user, question: command.question, drawn: [] }) : askMessage(user)];
+      if (!command.question) return [askMessage(user)];
+      if (!(await deps.screenTarot(command.question))) return [askMessage(user, REJECTED)];
+      return [spreadMessage({ owner: user, question: command.question, drawn: [] })];
     case 'help':
       return [HELP];
     case 'empty':

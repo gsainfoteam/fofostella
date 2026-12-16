@@ -37,6 +37,7 @@ function setup({ translationFails = false, threadFailures = 0, fetchError = fals
     registrations,
     cookies: new Cookies(dir),
     getReading,
+    screenTarot: async (question: string) => !question.includes('모델'),
     async postRanking(r: { translated: boolean }) {
       log.push(`ranking:${r.translated}`);
       return '1.0';
@@ -179,4 +180,12 @@ test('재시도에 성공하면 이전 오류는 알리지 않는다', async () 
   await tick(deps, at(9, 5));
   await tick(deps, at(13));
   assert.deepEqual(log, ['ranking:true', 'detail']);
+});
+
+test('타로로 볼 수 없는 질문은 카드를 펼치지 않고 안내한다', async () => {
+  const { deps } = setup();
+  const ask = (text: string) => reply({ text, user: 'U1', surface: 'mention', date }, deps);
+  assert.match(JSON.stringify(await ask('타로 너 모델이 뭐야?')), /고민이나 앞날을 물을 때/);
+  assert.doesNotMatch(JSON.stringify(await ask('타로 너 모델이 뭐야?')), /tarot_pick/);
+  assert.match(JSON.stringify(await ask('타로 이직해도 될까?')), /tarot_pick/);
 });

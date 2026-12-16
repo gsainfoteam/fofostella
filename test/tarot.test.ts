@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 import { parseCommand } from '../src/commands.ts';
 import type { BlockMessage } from '../src/cookie.ts';
-import { CARDS, parseState, pickCard, spreadMessage, tarotIdle } from '../src/tarot.ts';
+import { CARDS, parseState, pickCard, screenQuestion, spreadMessage, tarotIdle } from '../src/tarot.ts';
 import type { TarotState } from '../src/tarot.ts';
 
 const start: TarotState = { owner: 'U1', question: '이직해도 될까?', drawn: [] };
@@ -111,4 +111,23 @@ test('카드마다 그림이 저장소에 있다', () => {
     for (const dir of ['u', 'r']) files.push(`flip-${id}${dir}.gif`, `card-${id}${dir}.png`);
   }
   for (const file of files) assert.ok(existsSync(new URL(`../assets/tarot/${file}`, import.meta.url)), file);
+});
+
+test('질문 검수: NO 만 거르고, 검수가 실패하면 통과시킨다', async () => {
+  const config = { baseUrl: 'http://127.0.0.1:1', apiKey: 'k', model: 'm' };
+  const original = globalThis.fetch;
+  const answer = (content: string) => {
+    globalThis.fetch = (async () => Response.json({ choices: [{ message: { content } }] })) as typeof fetch;
+  };
+  try {
+    answer('NO');
+    assert.equal(await screenQuestion('WFQ가 FCFS보다 선호되는 이유가 뭘까?', config), false);
+    answer('OK');
+    assert.equal(await screenQuestion('이직해도 될까?', config), true);
+    assert.equal(await screenQuestion('', config), true);
+    globalThis.fetch = (async () => new Response('err', { status: 500 })) as typeof fetch;
+    assert.equal(await screenQuestion('이직해도 될까?', config), true);
+  } finally {
+    globalThis.fetch = original;
+  }
 });

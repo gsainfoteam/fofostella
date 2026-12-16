@@ -14,6 +14,9 @@ import {
   pickCard,
   questionModal,
   readTarot,
+  REJECTED,
+  screenQuestion,
+  askMessage,
   spreadMessage,
   TAROT_ASK,
   TAROT_PICK,
@@ -43,7 +46,13 @@ const app = new bolt.App({
 });
 
 const replyTo = (request: Omit<Request, 'date'>) =>
-  reply({ ...request, date: kstNow().date }, { store, registrations, cookies, getReading });
+  reply({ ...request, date: kstNow().date }, {
+    store,
+    registrations,
+    cookies,
+    getReading,
+    screenTarot: (question) => screenQuestion(question, llm),
+  });
 
 const body = (message: Message) => (typeof message === 'string' ? { text: message } : message);
 
@@ -140,7 +149,10 @@ app.view(TAROT_VIEW, async ({ ack, view, body: payload }) => {
   await ack();
   const question = escapeText(tarotQuestion(view.state.values.question.question.value ?? ''));
   // 모달에는 respond 가 없어 버튼을 눌렀을 때의 response_url 로 직접 바꾼다.
-  const message = spreadMessage({ owner: payload.user.id, question, drawn: [] });
+  const owner = payload.user.id;
+  const message = (await screenQuestion(question, llm))
+    ? spreadMessage({ owner, question, drawn: [] })
+    : askMessage(owner, REJECTED);
   const res = await fetch(view.private_metadata, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
