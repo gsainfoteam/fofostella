@@ -14,9 +14,14 @@ const PROMPT = `너는 일본 아침 방송의 별자리 운세를 한국어로 
 - 빈 문자열은 빈 문자열로 둔다.
 - 설명이나 코드 블록 표시를 덧붙이지 않는다.`;
 
-const fields = (f: Fortune) => [f.text, f.luckyItem, f.luckyColor ?? ''];
+/** 일부 출처에만 있는 항목 */
+const EXTRAS = ['luckyPoint', 'luckyPerson', 'luckyMenu'] as const;
+const extras = (f: Fortune) => EXTRAS.filter((key) => f[key]);
+const fields = (f: Fortune) => [f.text, f.luckyItem, f.luckyColor ?? '', ...extras(f).map((key) => f[key]!)];
 
-export async function chat(system: string, user: string, config: LlmConfig): Promise<string> {
+type ImagePart = { type: 'image_url'; image_url: { url: string } };
+
+export async function chat(system: string, user: string | ImagePart[], config: LlmConfig): Promise<string> {
   const res = await fetch(`${config.baseUrl.replace(/\/+$/, '')}/chat/completions`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${config.apiKey}` },
@@ -52,7 +57,8 @@ export function applyTranslation(fortunes: Fortune[], content: string): Fortune[
       values.length === source.length &&
       values.every((v, i) => typeof v === 'string' && (source[i] === '' || v.trim() !== ''));
     if (!valid) throw new Error(`번역 결과가 올바르지 않습니다: ${f.sign}`);
-    const [text, luckyItem, luckyColor] = values as string[];
-    return { ...f, text, luckyItem, ...(f.luckyColor && { luckyColor }) };
+    const [text, luckyItem, luckyColor, ...rest] = values as string[];
+    const translated = Object.fromEntries(extras(f).map((key, i) => [key, rest[i]]));
+    return { ...f, text, luckyItem, ...(f.luckyColor && { luckyColor }), ...translated };
   });
 }

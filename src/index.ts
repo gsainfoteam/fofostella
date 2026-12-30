@@ -1,6 +1,6 @@
 import bolt from '@slack/bolt';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { llmConfig, required } from './config.ts';
+import { llmConfig, required, visionConfig } from './config.ts';
 import { reply } from './commands.ts';
 import type { Message, Request } from './commands.ts';
 import { openCookie, PICK_ACTION } from './cookie.ts';
@@ -31,13 +31,18 @@ import { kstNow } from './time.ts';
 import { translate } from './translate.ts';
 
 const llm = llmConfig();
+const vision = visionConfig();
 const channel = required('SLACK_CHANNEL_ID');
 const admin = process.env.ADMIN_SLACK_USER_ID;
 const dataDir = process.env.DATA_DIR || 'data';
 const store = new Store(dataDir);
 const registrations = new Registrations(dataDir);
 const cookies = new Cookies(dataDir);
-const getReading = createReadings({ store, fetchRanking, translate: (r) => translate(r, llm) });
+const getReading = createReadings({
+  store,
+  fetchRanking: (source, date) => fetchRanking(source, date, vision),
+  translate: (r) => translate(r, llm),
+});
 
 const app = new bolt.App({
   token: required('SLACK_BOT_TOKEN'),

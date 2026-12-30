@@ -28,6 +28,9 @@ function fortuneBlock(f: Fortune): string {
   const lucky = [
     f.luckyColor && `행운의 색: ${escape(f.luckyColor)}`,
     f.luckyItem && `행운의 아이템: ${escape(f.luckyItem)}`,
+    f.luckyPoint && `행운의 포인트: ${escape(f.luckyPoint)}`,
+    f.luckyPerson && `행운의 인물: ${escape(f.luckyPerson)}`,
+    f.luckyMenu && `행운의 메뉴: ${escape(f.luckyMenu)}`,
   ].filter(Boolean);
   const s = f.scores;
   return [

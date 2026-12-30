@@ -14,7 +14,7 @@ export const SIGNS = [
 ] as const;
 
 export type SignId = (typeof SIGNS)[number]['id'];
-export type SourceId = 'ohaasa' | 'gogo';
+export type SourceId = 'ohaasa' | 'gogo' | 'chiikawa';
 
 /** YYYY-MM-DD (일본과 한국은 같은 시간대) */
 export type DateString = string;
@@ -25,6 +25,10 @@ export interface Fortune {
   text: string;
   luckyItem: string;
   luckyColor?: string;
+  /** 행운의 포인트, 인물, 메뉴 (치이카와만) */
+  luckyPoint?: string;
+  luckyPerson?: string;
+  luckyMenu?: string;
   /** 부문별 점수 (고고별자리만) */
   scores?: { money: number; love: number; work: number; health: number };
 }

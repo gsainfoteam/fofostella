@@ -11,3 +11,9 @@ export const llmConfig = (): LlmConfig => ({
   apiKey: required('LLM_API_KEY'),
   model: required('LLM_MODEL'),
 });
+
+/** 이미지를 읽는 데 쓰는 설정. 모델만 따로 지정할 수 있다. */
+export const visionConfig = (): LlmConfig => ({
+  ...llmConfig(),
+  model: process.env.LLM_VISION_MODEL || required('LLM_MODEL'),
+});
